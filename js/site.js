@@ -172,6 +172,10 @@
     document.head.appendChild(s);
   };
   form.addEventListener('focusin', loadCaptcha, { once: true });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(([x]) => { if (x.isIntersecting) { io.disconnect(); loadCaptcha(); } }, { rootMargin: '300px' });
+    io.observe(form);
+  }
   const token = () => { const t = $('[name=cf-turnstile-response]', form); return t && t.value; };
   // on a slow connection the check can finish after the visitor presses the button
   const captcha = async () => { loadCaptcha(); for (let i = 0; i < 50 && !token() && !loadCaptcha.failed; i++) await new Promise(r => setTimeout(r, 200)); return token(); };

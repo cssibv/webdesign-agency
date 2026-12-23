@@ -467,3 +467,5 @@ h1,h2,h3{text-wrap:balance}
 :root{--font:'Inter','Inter F',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 /* sections far below are laid out right after the first screen, see site.js */
 @media (scripting:enabled){html:not(.all) :is(main>section:nth-of-type(n+4),#exemplu,.po-end>.contact,.footer):not(.in){content-visibility:auto;contain-intrinsic-size:auto 700px}}
+
+.cf-turnstile{min-height:73px}
