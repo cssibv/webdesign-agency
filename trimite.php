@@ -152,20 +152,11 @@ if (!smtp_send($cfg, $to, '[SmartWeb] Lead nou: ' . hdr($nume), $corp, $replyTo,
 // Fără email nu există confirmare; clientul este sunat.
 if ($email === '') { echo $ok; exit; }
 
-// Confirmare către client; pentru site, cu link către formularul cu detalii
+// Confirmare către client
 $body  = "Bună ziua, $nume,\n\nAm primit cererea trimisă de pe smart-web.ro. Vă contactăm la numărul $telefon.\n\n";
 $inner = email_h('Am primit cererea')
   . email_p('Bună ziua, ' . email_esc($nume) . ',')
   . email_p('Am primit cererea trimisă de pe smart-web.ro. Vă contactăm la numărul ' . email_esc($telefon) . '.');
-if ($interes !== 'Proiect la cerere') {
-  $intro  = in_array($interes, ['Prezență online', 'Clienți noi', 'Creștere'], true)
-    ? 'Detaliile despre site se pot completa'
-    : 'Dacă aveți nevoie de un site, detaliile se pot completa';
-  $link   = $base . '/confirma.php?token=' . $token;
-  $body  .= "$intro aici (link valabil 7 zile):\n$link\n\n";
-  $inner .= email_p($intro . ' în formularul de mai jos. Linkul este valabil 7 zile.')
-    . email_button('Completați detaliile', $link);
-}
 $body  .= "Dacă nu ați trimis această cerere, ignorați mesajul.\n\nSmart Web\n0727 959 331";
 $inner .= email_small('Dacă nu ați trimis această cerere, ignorați mesajul.');
 if (!smtp_send($cfg, $email, 'Am primit cererea, Smart Web', $body, '', email_layout($cfg, $inner))) {

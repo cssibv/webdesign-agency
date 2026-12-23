@@ -38,19 +38,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $STATUS_RANK = ['lead_nou' => 1, 'in_discutie' => 2, 'acceptat' => 3, 'in_constructie' => 4, 'livrat_luna_gratis' => 5, 'decizie_dupa_gratis' => 6, 'contract_semnat' => 7];
   $rank = $STATUS_RANK[$status] ?? 0;
   $statusNume = $STATUSES[$status] ?? $status;
-  $areBrief = false;
-  if ($id > 0) {
-    $bc = db()->prepare('SELECT COUNT(*) FROM brief WHERE client_id = ?');
-    $bc->execute([$id]);
-    $areBrief = (int) $bc->fetchColumn() > 0;
-  }
 
   if ($nume === '') {
     $err = 'Numele e obligatoriu.';
   } elseif ($rank >= 2 && $email === null && $telefon === null) {
     $err = 'Adaugă un email sau un telefon ca să poți trece clientul în „' . $statusNume . '".';
-  } elseif ($rank >= 4 && !$areBrief) {
-    $err = 'Clientul nu a completat încă brief-ul (logo, texte, imagini, pagini). Ai nevoie de el ca să treci în „' . $statusNume . '".';
   } elseif ($rank >= 5 && $dlivr === null) {
     $err = 'Completează data livrării ca să poți marca „' . $statusNume . '".';
   } elseif ($rank >= 7 && ($plan === null || $dstart === null)) {
