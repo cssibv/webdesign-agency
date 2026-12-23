@@ -123,7 +123,7 @@ $fields = ['domeniu_activitate','servicii','public_tinta','referinte','brand','c
 $PUBLIC = ['Persoane fizice (B2C)', 'Firme (B2B)', 'Clienți locali (Brașov / județ)', 'Clienți din toată țara'];
 $SCOP   = ['Prezență online / credibilitate', 'Clienți noi / cereri de ofertă', 'Programări / rezervări', 'Vânzări online (magazin)', 'Promovare servicii / produse'];
 $PAGINI = ['Acasă', 'Servicii', 'Despre noi', 'Contact', 'Portofoliu / Galerie', 'Blog', 'Prețuri', 'Întrebări frecvente'];
-$PLANURI = ['Start', 'Business', 'Pro', 'Nu sunt sigur, recomandați voi'];
+$PLANURI = ['Prezență online', 'Clienți noi', 'Creștere', 'Nu sunt sigur, recomandați voi'];
 
 // Citirea valorilor anterioare (pentru repopularea formularului la eroare)
 function old_v($k) { return e((string)($_POST[$k] ?? '')); }

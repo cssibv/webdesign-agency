@@ -1,106 +1,83 @@
 (function () {
   'use strict';
 
-  // ID Google Analytics 4
-  var GA_MEASUREMENT_ID = 'G-QNJCL221JH';
+  var GA_ID = 'G-QNJCL221JH';
+  // Google Ads: contul (AW-...) și etichetele conversiilor; cât timp sunt goale, nu se trimite nimic către Ads
+  var ADS_ID = '';
+  var ADS_LABELS = { trimitere_formular: '', click_telefon: '', click_whatsapp: '' };
 
-  var STORAGE_KEY = 'cookie-consent';
+  var STORAGE_KEY = 'cookie-consent-2';
   var banner = document.getElementById('cookieBanner');
-  var gaLoaded = false;
+  var loaded = false;
 
-  function getConsent() {
-    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
-  }
+  function getConsent() { try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } }
+  function setConsent(v) { try { localStorage.setItem(STORAGE_KEY, v); } catch (e) {} }
+  function showBanner() { if (banner) { banner.classList.add('is-visible'); document.documentElement.classList.add('has-cookie-banner'); } }
+  function hideBanner() { if (banner) { banner.classList.remove('is-visible'); document.documentElement.classList.remove('has-cookie-banner'); } }
 
-  function setConsent(value) {
-    try { localStorage.setItem(STORAGE_KEY, value); } catch (e) {}
-  }
-
-  function showBanner() { if (banner) banner.classList.add('is-visible'); }
-  function hideBanner() { if (banner) banner.classList.remove('is-visible'); }
-
-  function idIsConfigured() {
-    return GA_MEASUREMENT_ID && GA_MEASUREMENT_ID.indexOf('XXXX') === -1;
-  }
-
-  function isLocalEnv() {
-    if (location.protocol === 'file:') return true;
+  function isLocal() {
     var h = location.hostname;
-    return h === 'localhost' || h === '127.0.0.1' || h === '::1' ||
-      h === '0.0.0.0' || h.slice(-6) === '.local' ||
-      /^192\.168\./.test(h) || /^10\./.test(h) ||
-      /^172\.(1[6-9]|2\d|3[01])\./.test(h);
+    return location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '::1' ||
+      h.slice(-6) === '.local' || /^192\.168\./.test(h) || /^10\./.test(h);
   }
 
-  // Consent Mode v2: fără acord nu se setează cookie-uri; după „Accept” se activează statistica completă.
-  function loadGA(granted) {
-    if (gaLoaded || !idIsConfigured() || isLocalEnv()) return;
-    gaLoaded = true;
+  // Consent Mode v2: fără acord nu se setează cookie-uri; reclamele personalizate rămân oprite
+  function consentState(granted) {
+    var v = granted ? 'granted' : 'denied';
+    return { analytics_storage: v, ad_storage: v, ad_user_data: v, ad_personalization: 'denied' };
+  }
 
+  function load(granted) {
+    if (loaded || isLocal()) return;
+    loaded = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
-    window.gtag('consent', 'default', {
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-      analytics_storage: granted ? 'granted' : 'denied'
-    });
+    window.gtag('consent', 'default', consentState(granted));
+    window.gtag('set', 'ads_data_redaction', true);
     window.gtag('js', new Date());
-    window.gtag('config', GA_MEASUREMENT_ID);
-
+    window.gtag('config', GA_ID);
+    if (ADS_ID) window.gtag('config', ADS_ID);
     var s = document.createElement('script');
     s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_MEASUREMENT_ID;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
     document.head.appendChild(s);
   }
 
-  function updateConsent(granted) {
-    if (typeof window.gtag === 'function') {
-      window.gtag('consent', 'update', { analytics_storage: granted ? 'granted' : 'denied' });
+  function track(name, params, id) {
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('event', name, params || {});
+    if (ADS_ID && ADS_LABELS[name]) {
+      var c = { send_to: ADS_ID + '/' + ADS_LABELS[name] };
+      if (id) c.transaction_id = id;
+      window.gtag('event', 'conversion', c);
     }
   }
+  window.bwTrack = track;
 
-  function trackEvent(name, params) {
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', name, params || {});
-    }
-  }
-
-  window.bwTrack = trackEvent;
-
-  function grant() {
+  function choose(granted) {
     var already = getConsent() === 'granted';
-    setConsent('granted'); hideBanner(); updateConsent(true);
+    setConsent(granted ? 'granted' : 'denied');
+    hideBanner();
+    if (typeof window.gtag === 'function') window.gtag('consent', 'update', consentState(granted));
     // the page was loaded without consent: count it now, otherwise a one-page visit is never recorded
-    if (!already) trackEvent('page_view', { page_location: location.href, page_title: document.title });
+    if (granted && !already) track('page_view', { page_location: location.href, page_title: document.title });
   }
-  function deny()  { setConsent('denied');  hideBanner(); updateConsent(false); }
 
   var consent = getConsent();
-  loadGA(consent === 'granted');
-  if (consent !== 'granted' && consent !== 'denied') {
-    showBanner();
-  }
+  load(consent === 'granted');
+  if (consent !== 'granted' && consent !== 'denied') showBanner();
 
-  var acceptBtn = document.getElementById('cookieAccept');
-  var rejectBtn = document.getElementById('cookieReject');
-  if (acceptBtn) acceptBtn.addEventListener('click', grant);
-  if (rejectBtn) rejectBtn.addEventListener('click', deny);
+  function on(id, fn) { var el = document.getElementById(id); if (el) el.addEventListener('click', fn); }
+  on('cookieAccept', function () { choose(true); });
+  on('cookieReject', function () { choose(false); });
+  on('cookieReopen', showBanner);
 
-  var reopenBtn = document.getElementById('cookieReopen');
-  if (reopenBtn) reopenBtn.addEventListener('click', showBanner);
-
-  function bindConversion(selector, eventName, params) {
-    var els = document.querySelectorAll(selector);
-    for (var i = 0; i < els.length; i++) {
-      els[i].addEventListener('click', function () {
-        trackEvent(eventName, params);
-      });
-    }
-  }
-
-  bindConversion('a[href*="wa.me"]',    'click_whatsapp', { method: 'whatsapp' });
-  bindConversion('a[href^="tel:"]',     'click_telefon',  { method: 'telefon' });
-  bindConversion('a[href^="mailto:"]',  'click_email',    { method: 'email' });
-
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var h = a.getAttribute('href');
+    if (h.indexOf('wa.me') > -1) track('click_whatsapp', { method: 'whatsapp' });
+    else if (h.indexOf('tel:') === 0) track('click_telefon', { method: 'telefon' });
+    else if (h.indexOf('mailto:') === 0) track('click_email', { method: 'email' });
+  });
 })();

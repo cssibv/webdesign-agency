@@ -115,7 +115,7 @@ function email_layout(array $cfg, $inner) {
     . '<tr><td style="padding:36px 36px 28px 36px;">' . $inner . '</td></tr>'
     . '<tr><td style="background:#f4f8fb;border-top:1px solid #e2e9f0;padding:28px 36px;">'
     . '<div style="font-family:' . EMAIL_FONT . ';font-size:18px;font-weight:800;letter-spacing:-.3px;color:#0d3b66;margin-bottom:6px;">Smart <span style="color:#ff7a45;">Web</span></div>'
-    . '<p style="margin:0 0 14px;font-family:' . EMAIL_FONT . ';font-size:13px;line-height:1.5;color:#54677a;">Site-uri care îți aduc clienți în Brașov.</p>'
+    . '<p style="margin:0 0 14px;font-family:' . EMAIL_FONT . ';font-size:13px;line-height:1.5;color:#54677a;">Site-uri, SEO și automatizări pentru firme din Brașov</p>'
     . '<p style="margin:0;font-family:' . EMAIL_FONT . ';font-size:12px;line-height:1.6;color:#8395a7;">'
     . '<a href="' . $url . '" style="color:#1aa9a0;text-decoration:none;">smart-web.ro</a><br>'
     . '<a href="mailto:contact@smart-web.ro" style="color:#1aa9a0;text-decoration:none;">contact@smart-web.ro</a>'
