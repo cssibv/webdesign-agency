@@ -2,9 +2,9 @@
   'use strict';
 
   var GA_ID = 'G-QNJCL221JH';
-  // Google Ads: contul (AW-...) și etichetele conversiilor; cât timp sunt goale, nu se trimite nimic către Ads
-  var ADS_ID = '';
-  var ADS_LABELS = { trimitere_formular: '', click_telefon: '', click_whatsapp: '' };
+  // Google Ads: contul (AW-...) și etichetele conversiilor; o etichetă goală nu trimite conversie
+  var ADS_ID = 'AW-18624968926';
+  var ADS_LABELS = { trimitere_formular: '01xgCKfa-9IdEN7xibFF', click_telefon: '', click_whatsapp: 'tngLCK_59dIdEN7xibFF' };
 
   var STORAGE_KEY = 'cookie-consent-2';
   var banner = document.getElementById('cookieBanner');
@@ -76,7 +76,7 @@
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
     var h = a.getAttribute('href');
-    if (h.indexOf('wa.me') > -1) track('click_whatsapp', { method: 'whatsapp' });
+    if (/wa\.me\/\d/.test(h)) track('click_whatsapp', { method: 'whatsapp' });
     else if (h.indexOf('tel:') === 0) track('click_telefon', { method: 'telefon' });
     else if (h.indexOf('mailto:') === 0) track('click_email', { method: 'email' });
   });
