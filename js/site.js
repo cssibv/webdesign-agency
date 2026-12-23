@@ -159,11 +159,26 @@
   const status = $('#formStatus'), t0 = Date.now(), f = form.elements;
   const say = (t, c = '') => { status.textContent = t; status.className = 'form__status ' + c; };
   const rules = [
-    [f.nume, v => /^[\p{L} .'-]{2,}$/u.test(v), 'Completați numele.'],
-    [f.telefon, v => /^(0\d{9}|(\+|00)\d{8,15})$/.test(v.replace(/[^\d+]/g, '')), 'Verificați numărul de telefon.'],
-    [f.email, v => !v || /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v), 'Verificați adresa de e-mail.'],
-    [f.consimtamant, () => f.consimtamant.checked, 'Bifați acordul pentru prelucrarea datelor.'],
+    [f.nume, v => /^[\p{L} .'-]{2,}$/u.test(v), v => v ? 'Numele poate conține doar litere, spații și cratimă.' : 'Completați numele.'],
+    [f.telefon, v => /^(0\d{9}|(\+|00)\d{8,15})$/.test(v.replace(/[^\d+]/g, '')), v => v ? 'Numărul trebuie să aibă 10 cifre, de exemplu 0722 123 456.' : 'Completați numărul de telefon.'],
+    [f.email, v => !v || /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(v), () => 'Adresa trebuie să fie de forma nume@firma.ro.'],
+    [f.consimtamant, () => f.consimtamant.checked, () => 'Bifați acordul pentru prelucrarea datelor.'],
   ];
+  // the message sits under its own field; an empty one clears the mark
+  const mark = (el, t) => {
+    const l = el.closest('label'), host = el.type === 'checkbox' ? l.parentNode : l;
+    let m = $('[data-err=' + el.name + ']', form);
+    if (!t) { if (m) m.remove(); el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); return; }
+    if (!m) { m = document.createElement('span'); m.className = 'form__err'; m.dataset.err = el.name; m.id = 'err-' + el.name; host.insertBefore(m, host === l ? null : l.nextSibling); }
+    m.textContent = t; el.setAttribute('aria-invalid', 'true'); if (host !== l) el.setAttribute('aria-describedby', m.id);
+  };
+  const test = ([el, ok, msg]) => { const v = el.value.trim(), good = ok(v); mark(el, good ? '' : msg(v)); return good; };
+  rules.forEach(r => {
+    const el = r[0];
+    el.addEventListener('change', () => { if (el.value.trim() || el.hasAttribute('aria-invalid')) test(r); });
+    el.addEventListener('input', () => { if (el.hasAttribute('aria-invalid') && r[1](el.value.trim())) mark(el); });
+  });
+  f.mesaj.addEventListener('input', () => mark(f.mesaj));
   const loadCaptcha = () => {
     if (loadCaptcha.done) return; loadCaptcha.done = true;
     const s = document.createElement('script');
@@ -181,8 +196,8 @@
   const captcha = async () => { loadCaptcha(); for (let i = 0; i < 50 && !token() && !loadCaptcha.failed; i++) await new Promise(r => setTimeout(r, 200)); return token(); };
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const bad = rules.filter(([el, ok]) => { const w = !ok(el.value.trim()); el.setAttribute('aria-invalid', w); return w; });
-    if (bad.length) { say(bad[0][2], 'is-err'); bad[0][0].focus(); return; }
+    const bad = rules.filter(r => !test(r));
+    if (bad.length) { say(bad.length > 1 ? 'Corectați câmpurile marcate cu roșu.' : 'Corectați câmpul marcat cu roșu.', 'is-err'); bad[0][0].focus(); return; }
     const b = $('button[type=submit]', form), l = $('.btn__t', b), t = l.textContent;
     b.disabled = true; l.textContent = 'Se trimite'; say('');
     if (!await captcha()) {
@@ -197,7 +212,10 @@
       const r = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
       const d = await r.json();
       if (r.ok) { form.reset(); say('Cererea a fost trimisă.', 'is-ok'); if (d.lead && window.bwTrack) bwTrack('trimitere_formular', { method: 'formular_contact', pagina: location.pathname }, d.lead); }
-      else { say(d.errors.map(x => x.message).join(' '), 'is-err'); }
+      else {
+        const x = d.errors[0], el = x.field && f[x.field];
+        if (el) { mark(el, x.message); say('Corectați câmpul marcat cu roșu.', 'is-err'); el.focus(); } else say(x.message, 'is-err');
+      }
     } catch { say('Cererea nu a putut fi trimisă. Scrieți-ne pe WhatsApp la 0727 959 331.', 'is-err'); }
     if (window.turnstile) turnstile.reset();
     b.disabled = false; l.textContent = t;

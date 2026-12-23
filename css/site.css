@@ -318,7 +318,10 @@ h1,h2,h3{text-wrap:balance}
 /* form */
 .form__two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .form>label,.form__two label{align-content:start}.form input,.form select,.form textarea{width:100%}
-.form [aria-invalid=true]{border-color:#c0362c}
+.form [aria-invalid=true],.form [aria-invalid=true]:focus{border:2px solid #c0362c;background:#fdf1f0;padding:11.5px 13.5px}
+.form label:has([aria-invalid=true]){color:#b3261e}.form .consent input[aria-invalid=true]{outline:2px solid #c0362c;outline-offset:2px;padding:0;border-radius:3px}
+.form input,.form textarea{scroll-margin-top:130px}
+.form__err{display:block;font-size:14px;line-height:1.4;font-weight:600;color:#b3261e}.consent+.form__err{margin-top:-8px}
 .form .hp{position:absolute;left:-9999px}
 .form .consent{display:flex;gap:10px;font-weight:400;color:var(--soft);line-height:1.45}
 .form .consent input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--navy)}

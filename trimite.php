@@ -5,9 +5,9 @@ header('Content-Type: application/json; charset=utf-8');
 require __DIR__ . '/administrare/throttle.php';
 require __DIR__ . '/administrare/turnstile.php';
 
-function fail($msg, $code = 422) {
+function fail($msg, $code = 422, $field = '') {
   http_response_code($code);
-  echo json_encode(['errors' => [['message' => $msg]]]);
+  echo json_encode(['errors' => [['message' => $msg] + ($field !== '' ? ['field' => $field] : [])]]);
   exit;
 }
 
@@ -47,21 +47,21 @@ $interes = cap(trim(strip_ctrl($_POST['interes'] ?? '')), 60);
 if (!in_array($interes, ['Prezență online', 'Clienți noi', 'Creștere', 'Proiect la cerere', 'Discuție generală'], true)) $interes = '';
 $consimt = $_POST['consimtamant'] ?? '';
 
-if ($nume === '')    fail('Completați numele.');
-if (!preg_match('/^[\p{L} .\'-]+$/u', $nume)) fail('Numele conține caractere nepermise.');
-if ($telefon === '') fail('Completați numărul de telefon.');
+if ($nume === '')    fail('Completați numele.', 422, 'nume');
+if (!preg_match('/^[\p{L} .\'-]+$/u', $nume)) fail('Numele conține caractere nepermise.', 422, 'nume');
+if ($telefon === '') fail('Completați numărul de telefon.', 422, 'telefon');
 if (!preg_match('/^(0\d{9}|(\+|00)\d{8,15})$/', $telefon)) {
-  fail('Verificați numărul de telefon.');
+  fail('Verificați numărul de telefon.', 422, 'telefon');
 }
 // Emailul este opțional; dacă e completat, trebuie să fie valid.
 if ($email !== '') {
-  if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail('Verificați adresa de e-mail.');
+  if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail('Verificați adresa de e-mail.', 422, 'email');
   $dom = substr(strrchr($email, '@'), 1);
-  if ($dom === '' || $dom === false || !checkdnsrr($dom, 'MX')) fail('Domeniul adresei de e-mail nu pare să existe. Verificați adresa.');
+  if ($dom === '' || $dom === false || !checkdnsrr($dom, 'MX')) fail('Domeniul adresei de e-mail nu pare să existe. Verificați adresa.', 422, 'email');
 }
 if ($firma !== '' && !preg_match('/^[\p{L}\p{N} .,&\'()\/-]+$/u', $firma)) fail('Numele firmei conține caractere nepermise.');
-if ($mesaj !== '' && !preg_match('/^[\p{L}\p{N}\p{P}\p{S}\s]*$/u', $mesaj)) fail('Mesajul conține caractere nepermise.');
-if ($consimt !== 'da') fail('Bifați acordul pentru prelucrarea datelor.');
+if ($mesaj !== '' && !preg_match('/^[\p{L}\p{N}\p{P}\p{S}\s]*$/u', $mesaj)) fail('Mesajul conține caractere nepermise.', 422, 'mesaj');
+if ($consimt !== 'da') fail('Bifați acordul pentru prelucrarea datelor.', 422, 'consimtamant');
 
 if ($interes !== '') $mesaj = trim("Interes: $interes\n" . $mesaj);
 
@@ -157,10 +157,13 @@ $body  = "Bună ziua, $nume,\n\nAm primit cererea trimisă de pe smart-web.ro. V
 $inner = email_h('Am primit cererea')
   . email_p('Bună ziua, ' . email_esc($nume) . ',')
   . email_p('Am primit cererea trimisă de pe smart-web.ro. Vă contactăm la numărul ' . email_esc($telefon) . '.');
-if (in_array($interes, ['Prezență online', 'Clienți noi'], true)) {
+if ($interes !== 'Proiect la cerere') {
+  $intro  = in_array($interes, ['Prezență online', 'Clienți noi', 'Creștere'], true)
+    ? 'Detaliile despre site se pot completa'
+    : 'Dacă aveți nevoie de un site, detaliile se pot completa';
   $link   = $base . '/confirma.php?token=' . $token;
-  $body  .= "Detaliile despre site se pot completa aici (link valabil 7 zile):\n$link\n\n";
-  $inner .= email_p('Detaliile despre site se pot completa în formularul de mai jos. Linkul este valabil 7 zile.')
+  $body  .= "$intro aici (link valabil 7 zile):\n$link\n\n";
+  $inner .= email_p($intro . ' în formularul de mai jos. Linkul este valabil 7 zile.')
     . email_button('Completați detaliile', $link);
 }
 $body  .= "Dacă nu ați trimis această cerere, ignorați mesajul.\n\nSmart Web\n0727 959 331";
