@@ -2,9 +2,9 @@
 // Invoice generator: storage for the service catalog and invoice settings.
 
 const FACTURA_SERVICII_IMPLICIT = [
-  ['Abonamente', 'Abonament Start', 'lună', 299, 'Site, găzduire, SSL, mentenanță, SEO de bază'],
-  ['Abonamente', 'Abonament Business', 'lună', 549, 'Găzduire, mentenanță, SEO local, raport lunar'],
-  ['Abonamente', 'Abonament Pro', 'lună', 999, 'Găzduire, mentenanță, SEO lunar, intervenții custom'],
+  ['Abonamente', 'Abonament Prezență online', 'lună', 299, 'Site, domeniu, găzduire, SSL, profil Google, modificări'],
+  ['Abonamente', 'Abonament Clienți noi', 'lună', 799, 'Prezență online, SEO local, o campanie Google Ads, recenzii, raport lunar'],
+  ['Abonamente', 'Abonament Creștere', 'lună', 1499, 'Clienți noi, automatizări, până la 3 campanii Google Ads, întâlnire lunară'],
   ['Site-uri și aplicații', 'Site de prezentare (5-8 pagini)', 'buc', 3500, 'Design, dezvoltare, optimizare mobil și SEO de bază'],
   ['Site-uri și aplicații', 'Landing page', 'buc', 1500, 'Pagină de prezentare cu formular de contact'],
   ['Site-uri și aplicații', 'Magazin online WooCommerce', 'buc', 6000, 'Până la 100 de produse, plăți și livrare'],

@@ -9,7 +9,7 @@ $STATUSES = [
   'contract_semnat'      => 'Contract semnat',
   'pierdut_arhivat'      => 'Pierdut',
 ];
-$PLANS = ['start' => 'Start', 'business' => 'Business', 'pro' => 'Pro'];
+$PLANS = ['start' => 'Prezență online', 'business' => 'Clienți noi', 'pro' => 'Creștere'];
 $PLATA = ['neinceput' => 'Neînceput', 'la_zi' => 'La zi', 'restant' => 'Restant'];
 
 function val($v, $bold = true) {
