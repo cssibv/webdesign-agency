@@ -332,10 +332,13 @@ h1,h2,h3{text-wrap:balance}
 .linkish{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.linkish:hover{color:#fff}
 
 /* cookies */
-.cookie-banner{position:fixed;left:20px;bottom:20px;z-index:65;max-width:430px;background:#fff;border-radius:var(--radius);padding:18px 20px;box-shadow:0 20px 50px -12px rgba(2,27,54,.5);display:none;gap:14px;font-size:15px;line-height:1.5}
+.cookie-banner{position:fixed;left:0;right:0;bottom:24px;margin:0 auto;width:min(760px,calc(100% - 24px));z-index:65;background:#fff;border-radius:18px;padding:18px 22px;box-shadow:0 16px 60px rgba(2,27,54,.45);display:none;grid-template-columns:1fr auto;align-items:center;gap:16px 28px;font-size:16px;line-height:1.5}
 .cookie-banner.is-visible{display:grid}
+.cookie-banner p{margin:0;color:var(--navy)}
 .cookie-banner a{color:var(--orange-text);font-weight:600}
-.cookie-banner div{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cookie-banner div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cookie-banner .btn-plain{min-width:112px;min-height:46px;font-size:16px}
+.has-cookie-banner .wa-float{display:none}
 .btn-plain{font:inherit;font-weight:600;padding:11px 16px;border-radius:40px;border:0;background:var(--sys);color:var(--navy);cursor:pointer}
 .btn-plain--main{background:var(--navy);color:#fff}
 
@@ -355,7 +358,7 @@ h1,h2,h3{text-wrap:balance}
   .laptop{padding:6px;border-radius:10px}.laptop__l{left:6px;top:6px}.laptop:has(.laptop__l)::after{border-width:6px;border-radius:10px}
   .offer{grid-template-columns:1fr;gap:20px}.price{font-size:2rem}
   .form__two{grid-template-columns:1fr}
-  .cookie-banner{left:12px;right:12px;bottom:12px;max-width:none}
+  .cookie-banner{grid-template-columns:1fr;bottom:12px}.cookie-banner .btn-plain{min-width:0}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 
